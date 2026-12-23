@@ -122,7 +122,8 @@
                 /assets/lowkee_hero_animated_smooth_natural_w2mrOPWJPKE9evXiRVQTW.svg 3840w
               "
               decoding="async"
-              loading="lazy"
+              loading="eager"
+              fetchpriority="high"
             />
           </div>
         </section>
@@ -1134,6 +1135,11 @@
                     animation-delay: var(--ani-delay);
                     animation-timing-function: var(--ani-easing);
                     animation-fill-mode: var(--ani-fill-mode);
+                  }
+                  html[data-ani-ready] [data-ani]:not([data-ani-children]):not(.in),
+                  html[data-ani-ready]
+                    [data-ani-children]:not([data-ani-progress])
+                    > *:not(.in) {
                     opacity: 0;
                   }
                   [data-ani-progress]:not([data-ani-children]),
@@ -1141,6 +1147,12 @@
                     transition-property: opacity, transform;
                     transition-duration: var(--ani-duration);
                     transition-timing-function: var(--ani-easing);
+                  }
+                  html[data-ani-ready]
+                    [data-ani-progress]:not([data-ani-children]),
+                  html[data-ani-ready]
+                    [data-ani-children]:not([data-ani])
+                    > * {
                     opacity: 0;
                   }
                   @keyframes fadeIn {
