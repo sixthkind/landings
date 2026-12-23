@@ -630,6 +630,14 @@ addEventListener('kontour:design', (e) => {
 // ---------------------------------------------------------------------------
 // Boot
 // ---------------------------------------------------------------------------
+// Other scripts can add or change ink elements (e.g. the gallery's no-WebGL sketches).
+let booted = null;
+addEventListener('kontour:rebuild', () => {
+  if (!booted) return; // boot() builds everything anyway
+  build();
+  if (booted === 'failed') draw(1e9); else wake();
+});
+
 async function boot() {
   try {
     await Promise.all(Object.entries(FONT_FILES).map(async ([k, url]) => {
@@ -639,11 +647,13 @@ async function boot() {
     }));
   } catch (e) {
     root.classList.add('ink-failed'); // plain text stays visible
+    booted = 'failed';
     build();
     draw(1e9); // sketches appear fully drawn
     addEventListener('load', () => { build(); draw(1e9); });
     return;
   }
+  booted = 'ok';
   build();
   root.classList.add('ink-ready');
   for (const part of document.querySelectorAll('[data-ink-live]')) rewrite(part, lastLabel || part.textContent.trim());

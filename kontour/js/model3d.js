@@ -12,8 +12,8 @@ const lerp = (a, b, t) => a + (b - a) * t;
 // World units: 1 = 100 mm. The piece is 600 × 600 mm.
 const W = 6, H = 6;
 const M = 72;                  // samples along each strip / rib
-const STRIPS = 40;
-const RIBS = 10;
+export const STRIPS = 40;
+export const RIBS = 10;
 const BASE = 0.25, RELIEF = 0.85;
 
 const PLAYLIST = [
@@ -28,6 +28,7 @@ const PLAYLIST = [
   { style: 'grid', design: 'wave', paint: 'birch' },
 ];
 const HOLD = 3.4, MORPH = 2.2;
+const STYLE_MORPH = 6;          // Strips <-> Grid takes longer: flatten, gather, lay in, rise
 
 // ---------------------------------------------------------------------------
 // Paint: one colour per blade (strip or rib), as sRGB hex → linear RGB.
@@ -58,7 +59,7 @@ const PAINTS = {
 // ---------------------------------------------------------------------------
 const VERTS_PER_BLADE = M * 18 + 12;
 
-class Blades {
+export class Blades {
   constructor(specs, material) {
     this.specs = specs;
     const n = specs.length * VERTS_PER_BLADE;
@@ -101,12 +102,13 @@ class Blades {
     this.specs.forEach((sp, bi) => {
       const amp = amps[bi];
       const { ox, oy, dx, dy, len, t } = sp;
+      const lift = sp.lift || 0;        // the whole blade held off the wall (rows being laid in)
       const nx = -dy, ny = dx;           // across the thickness
       const h2 = t / 2;
       for (let j = 0; j <= M; j++) z[j] = amp * (BASE + RELIEF * heights[bi * (M + 1) + j]);
       const P = (j, side, zz) => {
         const s = (j / M) * len;
-        return [ox + dx * s + nx * side * h2, oy + dy * s + ny * side * h2, zz];
+        return [ox + dx * s + nx * side * h2, oy + dy * s + ny * side * h2, zz + lift];
       };
       const ds = len / M;
       const frontN = (j) => {
@@ -150,14 +152,14 @@ class Blades {
 // ---------------------------------------------------------------------------
 // Layouts: which blades each style has, and how to sample a field onto them.
 // ---------------------------------------------------------------------------
-function stripSpecs() {
+export function stripSpecs() {
   const p = W / STRIPS;
   return Array.from({ length: STRIPS }, (_, i) => ({
     ox: -W / 2 + (i + 0.5) * p, oy: -H / 2, dx: 0, dy: 1, len: H, t: p * 0.6,
     u: (i + 0.5) / STRIPS, set: 'strips', index: i, order: i / (STRIPS - 1),
   }));
 }
-function gridSpecs() {
+export function gridSpecs() {
   const t = 0.12, out = [];
   for (let r = 0; r < RIBS; r++) {
     out.push({ ox: -W / 2, oy: -H / 2 + (r + 0.5) * (H / RIBS), dx: 1, dy: 0, len: W, t, set: 'rows', index: r, order: r / (RIBS - 1) });
@@ -168,7 +170,7 @@ function gridSpecs() {
   return out;
 }
 
-function sampleHeights(specs, key, n) {
+export function sampleHeights(specs, key, n) {
   const f = designField(key, { n, aspect: W / H });
   const out = new Float32Array(specs.length * (M + 1));
   specs.forEach((sp, bi) => {
@@ -183,7 +185,7 @@ function sampleHeights(specs, key, n) {
   return out;
 }
 
-function paintColors(specs, paint) {
+export function paintColors(specs, paint) {
   const fn = PAINTS[paint] || PAINTS.birch;
   const out = new Float32Array(specs.length * 3);
   specs.forEach((sp, bi) => {
@@ -197,28 +199,19 @@ function paintColors(specs, paint) {
 // ---------------------------------------------------------------------------
 // Scene
 // ---------------------------------------------------------------------------
-export function mountShowcase(stage) {
-  const canvas = stage.querySelector('canvas');
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  } catch (e) {
-    stage.classList.add('no-webgl');
-    return;
-  }
+/** The paper wall, its lights and the wood material, shared by the showcase and the cards. */
+export function wallScene(renderer, shadowSize = 2048) {
   const paper = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#f6f3ec');
   renderer.setClearColor(paper, 1);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(28, 1, 0.5, 100);
-
   scene.add(new THREE.HemisphereLight('#fff8ec', '#8a7660', 1.2));
   const sun = new THREE.DirectionalLight('#fff3df', 2.4);
   sun.position.set(-5, 7, 9);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(shadowSize, shadowSize);
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 30 });
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.02;
@@ -231,6 +224,20 @@ export function mountShowcase(stage) {
   scene.add(wall);
 
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0 });
+  return { scene, mat };
+}
+
+export function mountShowcase(stage) {
+  const canvas = stage.querySelector('canvas');
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  } catch (e) {
+    stage.classList.add('no-webgl');
+    return;
+  }
+  const { scene, mat } = wallScene(renderer);
+  const camera = new THREE.PerspectiveCamera(28, 1, 0.5, 100);
   const styles = {
     strips: new Blades(stripSpecs(), mat),
     grid: new Blades(gridSpecs(), mat),
@@ -262,12 +269,77 @@ export function mountShowcase(stage) {
     return a;
   };
 
+  // Changing style uses a third set of blades: the 40 strips, which flatten and gather
+  // into the grid's 10 columns, plus the grid's 10 rows, which are laid in across them.
+  const sSpecs = styles.strips.specs, gSpecs = styles.grid.specs;
+  const PER_COL = STRIPS / RIBS;
+  const morphSpecs = [
+    ...sSpecs.map((sp, i) => ({ ...sp, col: Math.floor(i / PER_COL), primary: i % PER_COL === 1 })),
+    ...gSpecs.filter((sp) => sp.set === 'rows').map((sp) => ({ ...sp })),
+  ];
+  const morph = new Blades(morphSpecs, mat);
+  morph.mesh.visible = false;
+  scene.add(morph.mesh);
+  const mH = new Float32Array(morphSpecs.length * (M + 1));
+  const mC = new Float32Array(morphSpecs.length * 3);
+  const mA = new Float32Array(morphSpecs.length);
+  const R1 = M + 1;
+  const copyH = (dst, b, src, sb, scale) => { for (let j = 0; j < R1; j++) dst[b * R1 + j] = src[sb * R1 + j] * scale; };
+  const mixC = (b, ca, ia, cb, ib, t) => { for (let c = 0; c < 3; c++) mC[b * 3 + c] = lerp(ca[ia * 3 + c], cb[ib * 3 + c], t); };
+
+  /** k = 0 shows strip entry S exactly, k = 1 shows grid entry G exactly. */
+  function morphFrame(S, G, k) {
+    const seg = (a, b) => clamp((k - a) / (b - a));
+    const stag = (t, order, sp = 0.5) => smooth(clamp(t * (1 + sp) - sp * order));
+    const flat = seg(0, 0.26), gather = seg(0.24, 0.52), lay = seg(0.46, 0.8), rise = smooth(seg(0.76, 1));
+    morphSpecs.forEach((sp, b) => {
+      if (b < STRIPS) {
+        const from = sSpecs[b], ci = RIBS + sp.col, to = gSpecs[ci];
+        const g = stag(gather, from.order, 0.4);
+        // strips spread out to the grid's spacing and thickness; the extra ones sink away
+        sp.ox = lerp(from.ox, to.ox, g);
+        sp.t = lerp(from.t, to.t, g);
+        mA[b] = sp.primary ? 1 : 1 - g;
+        if (sp.primary && rise > 0) copyH(mH, b, G.heights, ci, rise);
+        else copyH(mH, b, S.heights, b, 1 - stag(flat, from.order));
+        mixC(b, S.colors, b, G.colors, ci, g);
+      } else {
+        const r = b - STRIPS, to = gSpecs[r];
+        // rows slide in from the side, top first, and settle onto the columns
+        const l = stag(lay, 1 - to.order, 0.8);
+        sp.ox = to.ox - (1 - l) * W * 1.9;
+        sp.lift = (1 - l) * (1 - l) * 1.6;
+        mA[b] = l > 0.001 ? 1 : 0;
+        copyH(mH, b, G.heights, r, rise);
+        mixC(b, G.colors, r, G.colors, r, 0);
+      }
+    });
+    morph.update(mH, mA);
+    morph.paint(mC);
+  }
+
+  const duration = (a, b) => (entries[a].style === entries[b].style ? MORPH : STYLE_MORPH);
+
   let idx = 0, nextIdx = 1, phase = 0, shown = -1;
   function frameDesign() {
     const cur = entries[idx], nxt = entries[nextIdx];
-    const k = phase < HOLD ? 0 : clamp((phase - HOLD) / MORPH);
+    const k = phase < HOLD ? 0 : clamp((phase - HOLD) / duration(idx, nextIdx));
     let show;
-    if (cur.style === nxt.style) {
+    if (cur.style !== nxt.style && k > 0) {
+      styles.strips.mesh.visible = styles.grid.mesh.visible = false;
+      morph.mesh.visible = true;
+      if (cur.style === 'strips') morphFrame(cur, nxt, k);
+      else morphFrame(nxt, cur, 1 - k);
+      show = k < 0.5 ? idx : nextIdx;
+    } else if (cur.style !== nxt.style) {
+      morph.mesh.visible = false;
+      styles[nxt.style].mesh.visible = false;
+      styles[cur.style].mesh.visible = true;
+      styles[cur.style].paint(cur.colors);
+      styles[cur.style].update(cur.heights, setAmps(cur.style, 1));
+      show = idx;
+    } else {
+      morph.mesh.visible = false;
       const s = smooth(k), sc = scratch[cur.style];
       for (let i = 0; i < sc.h.length; i++) sc.h[i] = lerp(cur.heights[i], nxt.heights[i], s);
       for (let i = 0; i < sc.c.length; i++) sc.c[i] = lerp(cur.colors[i], nxt.colors[i], s);
@@ -276,20 +348,6 @@ export function mountShowcase(stage) {
       styles[cur.style].paint(sc.c);
       styles[cur.style].update(sc.h, setAmps(cur.style, 1));
       show = k < 0.5 ? idx : nextIdx;
-    } else if (k < 0.45) {
-      // sink the current piece into the wall
-      styles[nxt.style].mesh.visible = false;
-      styles[cur.style].mesh.visible = true;
-      styles[cur.style].paint(cur.colors);
-      styles[cur.style].update(cur.heights, setAmps(cur.style, 1 - k / 0.45));
-      show = idx;
-    } else {
-      // and raise the next one out of it
-      styles[cur.style].mesh.visible = false;
-      styles[nxt.style].mesh.visible = true;
-      styles[nxt.style].paint(nxt.colors);
-      styles[nxt.style].update(nxt.heights, setAmps(nxt.style, (k - 0.45) / 0.55));
-      show = nextIdx;
     }
     if (show !== shown) {
       shown = show;
@@ -339,7 +397,8 @@ export function mountShowcase(stage) {
     last = now;
     clock += dt;
     phase += dt;
-    if (phase >= HOLD + MORPH) { phase -= HOLD + MORPH; idx = nextIdx; nextIdx = (idx + 1) % entries.length; }
+    const total = HOLD + duration(idx, nextIdx);
+    if (phase >= total) { phase -= total; idx = nextIdx; nextIdx = (idx + 1) % entries.length; }
     frameDesign();
     render();
     raf = requestAnimationFrame(tick);

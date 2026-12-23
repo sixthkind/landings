@@ -112,6 +112,8 @@ html:not(.ink-ready) .btn.primary { background: var(--gold); }
 .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px 32px; }
 .card { display: flex; flex-direction: column; }
 .card .sketch { color: var(--brown); margin-bottom: 14px; }
+.card .model { position: relative; aspect-ratio: 1; width: 100%; margin-bottom: 14px; }
+.card .model canvas { display: block; width: 100%; height: 100%; }
 .card .t { font-size: 20px; line-height: 1.35; }
 .card .s { font-size: 14px; line-height: 1.4; color: var(--gold); }
 
