@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kontour Design · 3D wall art you build yourself</title>
+  <meta name="description" content="Kontour Design: 3D plywood wall art you design online, then cut and assemble yourself. Flowing strips or slotted grids, shaped by parametric patterns." />
+  <meta name="theme-color" content="#f6f3ec" />
+  <meta property="og:title" content="Kontour Design" />
+  <meta property="og:description" content="3D wall art you design, cut and assemble yourself." />
+  <meta property="og:image" content="/img/photo-strips.jpg" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/fonts/EMSReadability.json" as="fetch" crossorigin />
+  <link rel="stylesheet" href="/css/site.css" />
+  <script type="importmap">{ "imports": { "three": "/js/vendor/three.module.min.js" } }</script>
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <!-- Flowing linework that runs behind the page, between sections -->
+  <div class="ribbons" aria-hidden="true">
+    <div class="ribbon r1" data-ink-shape="ribbon" data-design="flow" data-lines="7" data-phase="0.1"></div>
+    <div class="ribbon r2" data-ink-shape="ribbon" data-design="wave" data-lines="5" data-phase="0.55" data-swing="0.4"></div>
+    <div class="ribbon r3" data-ink-shape="ribbon" data-design="dunes" data-lines="6" data-phase="0.3"></div>
+  </div>
+
+  <header class="top" data-ink-group>
+    <a class="brand" href="/" aria-label="Kontour Design home">
+      <span class="logo" data-ink-shape="glyph" aria-hidden="true"></span>
+      <span class="name" data-ink="pen">Kontour</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#styles"><span data-ink="pen">Styles</span></a>
+      <a href="#patterns"><span data-ink="pen">Patterns</span></a>
+      <a href="#how"><span data-ink="pen">How it works</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. Hero -->
+    <section class="hero">
+      <div class="hero-field" data-ink-shape="field" data-design="ripple" data-lines="46" data-amp="1.25" data-sync data-bleed aria-hidden="true"></div>
+      <div class="hero-copy" data-ink-group>
+        <h1 data-ink="pen">Kontour Design</h1>
+        <p class="lede" data-ink="pen" data-wrap>3D art you can design and assemble yourself.</p>
+        <div class="ctas">
+          <a class="btn primary" href="mailto:orders@kontourdesign.com?subject=Kontour%20pre-order"><span class="frame" data-ink-shape="frame" data-fill></span><span data-ink="pen">Pre orders on now</span></a>
+        </div>
+      </div>
+    </section>
+
+    <p class="presale" data-ink-group>
+      <span data-ink="pen">Learn more or book your pre-sale by contacting</span>
+      <a href="mailto:orders@kontourdesign.com"><span data-ink="pen">orders@kontourdesign.com</span></a>
+    </p>
+
+    <!-- 2. 3D showcase -->
+    <section class="show" aria-label="3D preview">
+      <div class="stage" data-showcase>
+        <canvas aria-label="A 3D wall art piece morphing between designs"></canvas>
+        <p class="fallback">Your browser can't show the 3D preview, but the sketches below show the same designs.</p>
+      </div>
+      <div class="show-bar">
+        <p class="now" data-ink-live aria-live="polite">Ripple · Strips</p>
+        <div class="switch" role="group" aria-label="Show a style">
+          <button type="button" data-show-style="strips">Strips</button>
+          <button type="button" data-show-style="grid">Grid</button>
+        </div>
+      </div>
+      <p class="note" data-ink="pen" data-wrap>Every piece is made from a pattern, so it changes as you walk past it.</p>
+    </section>
+
+    <!-- 3. Two styles -->
+    <section class="styles" id="styles">
+      <h2 class="label" data-ink="pen">Two ways to build</h2>
+      <div class="pair">
+        <article class="style" data-ink-group>
+          <div class="sketch big" data-ink-shape="field" data-design="flow" data-lines="26" data-amp="1" data-speed="0.18" role="img" aria-label="Strip art cut lines, a flowing wave pattern"></div>
+          <h3 data-ink="pen">Strips</h3>
+          <p data-ink="pen" data-wrap>Cut one sheet along a set of curves. Turn every strip on its side and glue them face to face: the curves become waves you can touch.</p>
+        </article>
+        <article class="style" data-ink-group>
+          <div class="sketch big" data-ink-shape="grid" data-design="ripple" data-ribs="9" role="img" aria-label="An egg-crate grid of ribs with a ripple pattern"></div>
+          <h3 data-ink="pen">Grid</h3>
+          <p data-ink="pen" data-wrap>Two sets of ribs, each with a straight back and a shaped front. Slot them together with half-lap joints and the relief rises out of the wall.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. Pattern gallery -->
+    <section class="patterns" id="patterns">
+      <h2 class="label" data-ink="pen">Patterns, not pictures</h2>
+      <p class="intro" data-ink="pen" data-wrap>Each design is a set of numbers. Change the wave, the ripple or the noise and the whole piece follows.</p>
+      <ul class="cards">
+        <li class="card" data-ink-group><div class="sketch" data-ink-shape="field" data-design="chevron" data-lines="18" data-speed="0.2"></div><span class="t" data-ink="pen">Chevron</span><span class="s" data-ink="pen">Strips</span></li>
+        <li class="card" data-ink-group><div class="sketch" data-ink-shape="grid" data-design="interference" data-ribs="8"></div><span class="t" data-ink="pen">Interference</span><span class="s" data-ink="pen">Grid</span></li>
+        <li class="card" data-ink-group><div class="sketch" data-ink-shape="field" data-design="spiral" data-lines="18" data-speed="0.2"></div><span class="t" data-ink="pen">Spiral</span><span class="s" data-ink="pen">Strips</span></li>
+        <li class="card" data-ink-group><div class="sketch" data-ink-shape="grid" data-design="wave" data-ribs="8"></div><span class="t" data-ink="pen">Travelling wave</span><span class="s" data-ink="pen">Grid</span></li>
+        <li class="card" data-ink-group><div class="sketch" data-ink-shape="field" data-design="dunes" data-lines="18" data-speed="0.2"></div><span class="t" data-ink="pen">Sand dunes</span><span class="s" data-ink="pen">Strips</span></li>
+        <li class="card" data-ink-group><div class="sketch" data-ink-shape="grid" data-design="raindrops" data-ribs="8"></div><span class="t" data-ink="pen">Raindrops</span><span class="s" data-ink="pen">Grid</span></li>
+        <li class="card" data-ink-group><div class="sketch" data-ink-shape="field" data-design="interference" data-lines="18" data-speed="0.2"></div><span class="t" data-ink="pen">Interference</span><span class="s" data-ink="pen">Strips</span></li>
+        <li class="card" data-ink-group><div class="sketch" data-ink-shape="grid" data-design="perlin" data-ribs="8"></div><span class="t" data-ink="pen">Perlin noise</span><span class="s" data-ink="pen">Grid</span></li>
+      </ul>
+    </section>
+
+    <!-- 5. How it works -->
+    <section class="how" id="how">
+      <h2 class="label" data-ink="pen">How it works</h2>
+      <ol class="steps">
+        <li data-ink-group><span class="icon" data-ink-shape="icon" data-icon="design"></span><span class="n" data-ink="pen">1</span><h3 data-ink="pen">Design it</h3><p data-ink="pen" data-wrap>Pick a style and a pattern in the online editor, set the size and the colours, and see it in 3D.</p></li>
+        <li data-ink-group><span class="icon" data-ink-shape="icon" data-icon="kit"></span><span class="n" data-ink="pen">2</span><h3 data-ink="pen">Get the kit</h3><p data-ink="pen" data-wrap>Order it cut and ready, or download the full-size templates and cut it yourself.</p></li>
+        <li data-ink-group><span class="icon" data-ink-shape="icon" data-icon="assemble"></span><span class="n" data-ink="pen">3</span><h3 data-ink="pen">Put it together</h3><p data-ink="pen" data-wrap>Every piece is numbered. Glue the strips in order, or slot the ribs together.</p></li>
+        <li data-ink-group><span class="icon" data-ink-shape="icon" data-icon="hang"></span><span class="n" data-ink="pen">4</span><h3 data-ink="pen">Hang it</h3><p data-ink="pen" data-wrap>The mounting is designed in too, so it goes straight on the wall.</p></li>
+      </ol>
+    </section>
+
+    <!-- 6. Photos (placeholders until real photos arrive) -->
+    <section class="photos" aria-label="Photos">
+      <h2 class="label" data-ink="pen">Up close</h2>
+      <figure class="stack" data-ink-group>
+        <div class="polaroid p-left" data-ink-shape="polaroid" data-src="/img/photo-template.jpg" data-caption="THE TEMPLATE" data-caption-align="start">
+          <img src="/img/photo-template.jpg" alt="A full-size cutting template of curved strip lines" width="800" height="800" loading="lazy" />
+        </div>
+        <div class="polaroid p-center" data-ink-shape="polaroid" data-src="/img/photo-strips.jpg" data-caption="ON THE WALL">
+          <img src="/img/photo-strips.jpg" alt="A strip art piece painted in a dark-to-gold gradient" width="800" height="800" loading="lazy" />
+        </div>
+      </figure>
+    </section>
+
+    <!-- 7. CTA -->
+    <section class="end">
+      <div class="end-field" data-ink-shape="field" data-design="interference" data-lines="40" data-amp="1.2" data-sync data-bleed aria-hidden="true"></div>
+      <div class="end-copy" data-ink-group>
+        <h2 data-ink="pen">Make one that's yours.</h2>
+        <div class="ctas">
+          <a class="btn primary" href="mailto:orders@kontourdesign.com?subject=Kontour%20pre-order"><span class="frame" data-ink-shape="frame" data-fill></span><span data-ink="pen">Pre orders on now</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot" data-ink-group>
+    <span class="rule" data-ink-shape="rule" data-seed="foot"></span>
+    <p class="mail"><a href="mailto:hello@kontourdesign.com"><span class="icon" data-ink-shape="icon" data-icon="mail"></span><span data-ink="pen">hello@kontourdesign.com</span></a></p>
+    <p class="small" data-ink="pen">Kontour Design · designed with math, made by hand</p>
+  </footer>
+
+  <div class="nib" aria-hidden="true"></div>
+  <script type="module" src="/js/ink.js"></script>
+  <script type="module" src="/js/model3d.js"></script>
+</body>
+</html>
